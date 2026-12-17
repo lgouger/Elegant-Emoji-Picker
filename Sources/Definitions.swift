@@ -179,6 +179,8 @@ public enum EmojiCategory: String, CaseIterable, Codable {
 
 /// Struct storing settings for the ElegantEmojiPicker.
 public struct ElegantConfiguration {
+    // Embedded grids inherit their host's background and surrounding spacing.
+    var isEmbedded = false
     public var showSearch: Bool
     public var showRandom: Bool
     public var showReset: Bool

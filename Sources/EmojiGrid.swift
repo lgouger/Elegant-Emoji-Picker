@@ -17,7 +17,8 @@ public struct EmojiGrid: UIViewControllerRepresentable {
     public func makeCoordinator() -> Coordinator { Coordinator(onSelect) }
 
     public func makeUIViewController(context: Context) -> ElegantEmojiPicker {
-        let config = ElegantConfiguration(showRandom: false, showReset: false, showClose: false)
+        var config = ElegantConfiguration(showRandom: false, showReset: false, showClose: false)
+        config.isEmbedded = true
         return ElegantEmojiPicker(delegate: context.coordinator, configuration: config, localization: localization)
     }
 

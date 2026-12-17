@@ -84,17 +84,17 @@ open class ElegantEmojiPicker: UIViewController {
         
         self.presentationController?.delegate = self
         
-        if #unavailable(iOS 26.0) { // in iOS 26 they forced opaque white background (in large detent) and liquid glass (in medium detent), so we only need the blur for OS below it
+        if #unavailable(iOS 26.0), !config.isEmbedded {
             self.view.addSubview(UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial)), anchors: LayoutAnchor.fullFrame)
         }
         
         if config.showSearch {
             searchFieldBackground = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
-            searchFieldBackground?.backgroundColor = .systemBackground.withAlphaComponent(0.5)
+            searchFieldBackground?.backgroundColor = config.isEmbedded ? .secondarySystemGroupedBackground : .systemBackground.withAlphaComponent(0.5)
             searchFieldBackground!.layer.cornerRadius = 8
             searchFieldBackground!.clipsToBounds = true
             searchFieldBackground!.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(TappedSearchBackground)))
-            self.view.addSubview(searchFieldBackground!, anchors: [.safeAreaLeading(padding), .safeAreaTop(padding*1.5), .height(topElementHeight)])
+            self.view.addSubview(searchFieldBackground!, anchors: [.safeAreaLeading(padding), .safeAreaTop(config.isEmbedded ? padding : padding*1.5), .height(topElementHeight)])
             
             let spacing = 10.0
             
@@ -202,7 +202,9 @@ open class ElegantEmojiPicker: UIViewController {
     }
     
     public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        self.view.backgroundColor = UIScreen.main.traitCollection.userInterfaceStyle == .light ? .black.withAlphaComponent(0.1) : .clear
+        super.traitCollectionDidChange(previousTraitCollection)
+        view.backgroundColor = !config.isEmbedded && traitCollection.userInterfaceStyle == .light
+            ? .black.withAlphaComponent(0.1) : .clear
     }
     
     @objc func TappedClose () {
