@@ -199,6 +199,6 @@ into search, including mixed skin-tone combinations.
 
 When `EmojiSuggestion.isAvailable` is true, call
 `await EmojiSuggestion.suggest(for: title, from: allowedSymbols)` from a
-cancellable task. The host supplies trusted candidate emoji. The helper
+cancellable task. Omit the `from:` argument to accept any single emoji rendered by Apple Color Emoji. With a list, the host supplies trusted candidate emoji. The helper
 uses Apple Foundation Models on device and returns nil on failure or when
 the response is outside that list. The searchable grid works without AI.
