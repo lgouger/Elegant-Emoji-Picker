@@ -111,6 +111,9 @@ open class ElegantEmojiPicker: UIViewController {
             searchField = UITextField()
             searchField!.placeholder = localization.searchFieldPlaceholder
             searchField!.delegate = self
+            searchField!.accessibilityIdentifier = "emojiSearch"
+            searchField!.autocorrectionType = .no
+            searchField!.autocapitalizationType = .none
             searchField!.addTarget(self, action: #selector(searchFieldChanged), for: .editingChanged)
             searchFieldBackground!.contentView.addSubview(searchField!, anchors: [.leading(spacing), .top(spacing), .bottom(spacing), .trailingToLeading(clearButton!, spacing)])
         }
@@ -277,6 +280,7 @@ extension ElegantEmojiPicker: UITextFieldDelegate {
             }
 
             DispatchQueue.main.async {
+                guard self.searchField?.text == searchTerm else { return }
                 self.searchResults = results
                 self.collectionView?.reloadData()
                 self.collectionView.setContentOffset(.zero, animated: false)
@@ -572,6 +576,15 @@ extension ElegantEmojiPicker {
     static public func getSearchResults (_ prompt: String, fromAvailable: [EmojiSection] ) -> [Emoji] {
         if prompt.isEmpty || prompt == " " { return []}
         
+        // Pasted emoji may include combinations absent from the bundled base catalog.
+        if prompt.count == 1, let first = prompt.unicodeScalars.first, first.properties.isEmoji,
+           first.properties.isEmojiPresentation || prompt.unicodeScalars.contains(where: {
+               $0 == "\u{FE0F}" || $0 == "\u{20E3}" || $0.properties.isEmojiModifier
+           }) {
+            return [Emoji(emoji: prompt, description: prompt, category: .Symbols, aliases: [],
+                          tags: [], supportsSkinTones: false, iOSVersion: "0")]
+        }
+
         var cleanSearchTerm = prompt.lowercased()
         if cleanSearchTerm.last == " " { cleanSearchTerm.removeLast() }
         

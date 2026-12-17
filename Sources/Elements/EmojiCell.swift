@@ -33,6 +33,10 @@ class EmojiCell: UICollectionViewCell {
         self.emojiPicker = emojiPicker
         
         label.text = emoji.emoji
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = emoji.description
+        accessibilityIdentifier = "emoji-\(emoji.emoji)"
     }
     
     @objc func LongPress (_ sender: UILongPressGestureRecognizer) {

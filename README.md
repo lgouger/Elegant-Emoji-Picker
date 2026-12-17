@@ -190,3 +190,15 @@ If you want to see the picker live on the App Store, check out [Finale To Do](ht
 ## 🤷🏻‍♂️ Contribution guide
 
 I have no idea what I am doing. Send help. How do git contributions work? The fuck if I know. Just don't do anything stupid and we will figure this out.
+
+## Embedded grid and on-device suggestions (fork)
+
+Use `EmojiGrid { symbol in ... }` inside your existing SwiftUI sheet.
+The host controls dismissal. Users can search by name or paste an emoji
+into search, including mixed skin-tone combinations.
+
+When `EmojiSuggestion.isAvailable` is true, call
+`await EmojiSuggestion.suggest(for: title, from: allowedSymbols)` from a
+cancellable task. The host supplies trusted candidate emoji. The helper
+uses Apple Foundation Models on device and returns nil on failure or when
+the response is outside that list. The searchable grid works without AI.
