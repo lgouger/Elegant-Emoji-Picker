@@ -49,21 +49,29 @@ public enum EmojiSuggestion {
         return false
     }
 
-    /// Accept only one emoji rendered as a single Apple Color Emoji glyph on this device.
+    private static func emojiLine(_ symbol: String) -> CTLine {
+        CTLineCreateWithAttributedString(NSAttributedString(string: symbol, attributes: [.font: UIFont.systemFont(ofSize: 20)]))
+    }
+
+    private static let emojiWidth = CTLineGetTypographicBounds(emojiLine("😀"), nil, nil, nil)
+
+    /// Accept a single rendered emoji, including layered glyphs for mixed skin tones.
     /// This includes flags and joined sequences without sending a catalog to the model.
     public static func isSupportedEmoji(_ symbol: String) -> Bool {
         guard symbol.count == 1, let first = symbol.unicodeScalars.first, first.properties.isEmoji else {
             return false
         }
-        let text = NSAttributedString(string: symbol, attributes: [.font: UIFont.systemFont(ofSize: 20)])
-        let line = CTLineCreateWithAttributedString(text)
-        guard CTLineGetGlyphCount(line) == 1,
-              let run = (CTLineGetGlyphRuns(line) as? [CTRun])?.first,
-              let font = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as? UIFont
-        else { return false }
-        var glyph: CGGlyph = 0
-        CTRunGetGlyphs(run, CFRange(location: 0, length: 1), &glyph)
-        return glyph != 0 && CTFontGetSymbolicTraits(font).contains(.traitColorGlyphs)
+        let line = emojiLine(symbol)
+        guard CTLineGetGlyphCount(line) > 0,
+              CTLineGetTypographicBounds(line, nil, nil, nil) <= emojiWidth,
+              let runs = CTLineGetGlyphRuns(line) as? [CTRun] else { return false }
+        return runs.allSatisfy { run in
+            guard let font = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as? UIFont,
+                  CTFontGetSymbolicTraits(font).contains(.traitColorGlyphs) else { return false }
+            var glyphs = [CGGlyph](repeating: 0, count: CTRunGetGlyphCount(run))
+            CTRunGetGlyphs(run, CFRange(), &glyphs)
+            return !glyphs.contains(0)
+        }
     }
 
     @available(iOS 15, macCatalyst 15, *)
